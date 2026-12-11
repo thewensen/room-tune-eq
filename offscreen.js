@@ -1,5 +1,5 @@
 // Tab audio → preamp → 30 third-octave bands (correction × strength) → limiter → speakers
-let guard, meter, timer, duck = 0, ctx, stream, pre, bands = [], lim, an, S = { correction: null, strength: 1, enabledEq: true, harmonics: 0, low: 120, protect: true, tame: true, voice: false, resonances: [] }, hpf = [], notches = [], vx = null, hp = {}, gains = new Array(30).fill(0);
+let vbst = null, guard, meter, timer, duck = 0, ctx, stream, pre, bands = [], lim, an, S = { correction: null, strength: 1, enabledEq: true, harmonics: 0, boostDb: 0, low: 120, protect: true, tame: true, voice: false, resonances: [] }, hpf = [], notches = [], vx = null, hp = {}, gains = new Array(30).fill(0);
 async function start(streamId, settings) {
   await stopAll();
   stream = await navigator.mediaDevices.getUserMedia({ audio: { mandatory: { chromeMediaSource: 'tab', chromeMediaSourceId: streamId } }, video: false });
@@ -24,7 +24,14 @@ async function start(streamId, settings) {
   // the leveler sits on a side branch that is crossfaded in only while voice is on (voice off = straight to the limiter)
   vx.dry = ctx.createGain(); vx.wet = ctx.createGain(); vx.wet.gain.value = 0;
   src.connect(pre); [pre, ...hpf, ...notches, ...bands, vx.lowcut, vx.mud, vx.presence, vx.ess].reduce((a, b) => (a.connect(b), b));
-  vx.ess.connect(vx.dry).connect(lim); vx.ess.connect(vx.wet); vx.lev.connect(lim); lim.connect(ctx.destination); lim.connect(an);
+  vx.ess.connect(vx.dry).connect(lim); vx.ess.connect(vx.wet); vx.lev.connect(lim); 
+  // volume boost for weak (laptop) speakers: gain, then a soft clipper so peaks never hard-clip. Bypassed (bit-exact) at 0 dB.
+  const vb = ctx.createGain(), vs = ctx.createWaveShaper(), vcurve = new Float32Array(4096);
+  for (let i = 0; i < 4096; i++) { const x = 4 * (i / 2047.5 - 1), a = Math.abs(x); vcurve[i] = Math.sign(x) * (a <= 0.5 ? a : 0.5 + 0.5 * Math.tanh((a - 0.5) / 0.5)); }
+  vs.curve = vcurve; vs.oversample = '4x';
+  vbst = { dry: ctx.createGain(), wet: ctx.createGain(), gain: vb }; vbst.wet.gain.value = 0;
+  const out = ctx.createGain();
+  lim.connect(vbst.dry).connect(out); lim.connect(vb).connect(vs).connect(vbst.wet).connect(out); out.connect(ctx.destination); out.connect(an);
   // Bass harmonics: take the bass the speaker can't play, generate its overtones (mostly the octave above),
   // and send only those overtones that land where the speaker can play. The brain hears the missing low note.
   const f = (type, fr, q = 0) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = fr; b.Q.value = q; return b; };
@@ -76,6 +83,12 @@ function apply(s) {
     clearTimeout(vx.tm);
     if (v && !vx.on) { vx.wet.connect(vx.lev); vx.on = true; }
     else if (!v && vx.on) vx.tm = setTimeout(() => { if (!S.voice && vx.on) { vx.wet.disconnect(vx.lev); vx.on = false; } }, 300);
+  }
+  if (vbst) {   // soft-clipped volume boost, crossfaded in/out to avoid clicks
+    const db = Math.max(0, Math.min(9, +S.boostDb || 0));
+    vbst.gain.gain.setTargetAtTime(Math.pow(10, db / 20) / 4, t, 0.05)   // shaper input spans ±4, so boosted peaks aren't clamped;
+    vbst.wet.gain.setTargetAtTime(db > 0 ? 1 : 0, t, 0.05);
+    vbst.dry.gain.setTargetAtTime(db > 0 ? 0 : 1, t, 0.05);
   }
   const eqBoost = Math.max(0, ...want);
   pre.gain.setTargetAtTime(Math.pow(10, -(boost + (eqBoost > 0 ? 0.5 : 0)) / 20), t, 0.05);   // headroom so boosts don't clip

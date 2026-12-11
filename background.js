@@ -7,9 +7,9 @@ async function stop() {
   await chrome.storage.session.remove('activeTab');
 }
 async function settings() {
-  const { profiles = [], activeProfile = null, strength = 0.65, enabledEq = true, harmonics = 0.5, protect = true, tame = true, voice = false } = await chrome.storage.local.get(['profiles', 'activeProfile', 'strength', 'enabledEq', 'harmonics', 'protect', 'tame', 'voice']);
+  const { profiles = [], activeProfile = null, strength = 0.65, enabledEq = true, harmonics = 0.5, protect = true, tame = true, voice = false, boostDb = 0 } = await chrome.storage.local.get(['profiles', 'activeProfile', 'strength', 'enabledEq', 'harmonics', 'protect', 'tame', 'voice', 'boostDb']);
   const p = profiles.find(x => x.id === activeProfile) || null;
-  return { correction: p ? p.correction : null, strength, enabledEq, harmonics, low: p ? p.low : 120, protect, tame, voice, resonances: p?.resonances || [] };
+  return { correction: p ? p.correction : null, strength, enabledEq, harmonics, low: p ? p.low : 120, protect, tame, voice, boostDb, resonances: p?.resonances || [] };
 }
 chrome.runtime.onMessage.addListener((msg, _s, send) => {
   if (msg.target !== 'bg') return;

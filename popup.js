@@ -4,13 +4,13 @@ let tab, active = false, profiles = [], activeProfile = null;
 const bg = m => chrome.runtime.sendMessage({ target: 'bg', ...m });
 async function load() {
   [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  const st = await chrome.storage.local.get(['profiles', 'activeProfile', 'strength', 'enabledEq', 'harmonics', 'protect', 'tame', 'voice', 'defaultsV2']);
+  const st = await chrome.storage.local.get(['profiles', 'activeProfile', 'strength', 'enabledEq', 'harmonics', 'protect', 'tame', 'voice', 'boostDb', 'defaultsV2']);
   if (!st.defaultsV2) {                    // new defaults: strength 65%, bass harmonics 50% (applied once)
     st.strength = 0.65; st.harmonics = 0.5;
     await chrome.storage.local.set({ strength: 0.65, harmonics: 0.5, defaultsV2: true }); bg({ type: 'refresh' });
   }
   profiles = st.profiles || []; activeProfile = st.activeProfile || null;
-  $('strength').value = st.strength ?? 0.65; $('harmonics').value = st.harmonics ?? 0.5;
+  $('strength').value = st.strength ?? 0.65; $('harmonics').value = st.harmonics ?? 0.5; $('boostDb').value = st.boostDb ?? 0;
   $('protect').checked = st.protect ?? true; $('tame').checked = st.tame ?? true; $('voice').checked = st.voice ?? false; $('enabledEq').checked = st.enabledEq ?? true;
   const { activeTab } = await chrome.storage.session.get('activeTab');
   active = activeTab === tab.id;
@@ -24,6 +24,7 @@ function render(note) {
   $('toggle').textContent = active ? 'Turn off' : 'Turn on for this tab';
   $('toggle').className = active ? 'btn' : 'btn primary';
   $('status').textContent = note || (active ? 'On' : 'Off');
+  $('bv').textContent = +$('boostDb').value ? '+' + $('boostDb').value + ' dB' : 'Off';
   $('sv').textContent = Math.round($('strength').value * 100) + '%';
   $('harmonics').disabled = $('voice').checked;
   $('hv').textContent = $('voice').checked ? 'Paused for voice' : +$('harmonics').value ? Math.round($('harmonics').value * 100) + '%' : 'Off';
@@ -36,10 +37,10 @@ function render(note) {
 }
 async function saveSettings() {
   activeProfile = $('profile').value || null;
-  await chrome.storage.local.set({ activeProfile, strength: +$('strength').value, enabledEq: $('enabledEq').checked, harmonics: +$('harmonics').value, protect: $('protect').checked, tame: $('tame').checked, voice: $('voice').checked });
+  await chrome.storage.local.set({ activeProfile, strength: +$('strength').value, enabledEq: $('enabledEq').checked, harmonics: +$('harmonics').value, boostDb: +$('boostDb').value, protect: $('protect').checked, tame: $('tame').checked, voice: $('voice').checked });
   render(); bg({ type: 'refresh' });
 }
-['profile', 'strength', 'enabledEq', 'harmonics', 'protect', 'tame', 'voice'].forEach(id => $(id).addEventListener('input', saveSettings));
+['profile', 'boostDb', 'strength', 'enabledEq', 'harmonics', 'protect', 'tame', 'voice'].forEach(id => $(id).addEventListener('input', saveSettings));
 $('toggle').addEventListener('click', async () => {
   const r = await bg({ type: active ? 'stop' : 'start', tabId: tab.id });
   if (r?.ok) { active = !active; render(); } else render('Error: ' + (r?.error || 'unknown'));
