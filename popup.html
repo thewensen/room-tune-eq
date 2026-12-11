@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>body{width:340px;padding:14px}.fig{height:170px;margin-top:10px}.measure{padding:8px 0 10px;border-top:1px dashed var(--line)}.more{border-top:1px dashed var(--line);margin-top:4px}.more summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;justify-content:space-between;font:11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.more summary::-webkit-details-marker{display:none}.more summary::after{content:'';width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s;margin-right:4px}.more[open] summary::after{transform:rotate(225deg) translate(-2px,0)}.iconbtn{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:18px;line-height:1}.iconbtn:hover{color:var(--acc);border-color:var(--acc)}.iconbtn:disabled{opacity:.3}.link{background:none;border:0;padding:4px 0;color:var(--mute);font:11px ui-monospace,Menlo,Consolas,monospace;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.link:hover{color:var(--ink)}#profile{max-width:170px}.supportcard{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:14px 16px;border:0;border-radius:18px;background:#fff;color:#111;text-align:left;cursor:pointer;font:inherit}.supportcard .heart{color:var(--acc);font-size:24px;line-height:1}.supportcard b{display:block;font-size:14px}.supportcard small{display:block;font-size:12px;color:#555}.supportcard:hover{background:#f2f2f2}.supportcard[hidden]{display:none}</style></head><body>
+<div class="row" style="min-height:0"><h1>Room Tune EQ</h1><span class="lab" id="status">Off</span></div>
+<button class="btn primary" id="toggle" style="width:100%;margin-top:12px">Turn on for this tab</button>
+<div class="fig"><canvas id="chart"></canvas></div>
+<div class="legend"><span><i style="background:#d71921"></i>Correction</span><span><i style="background:#7a7a7a"></i>Music now</span></div>
+<div class="card">
+  <div class="row"><span>Speakers</span><span style="display:flex;gap:6px;align-items:center"><select id="profile"></select><button class="iconbtn" id="del" title="Delete this profile" aria-label="Delete this profile">×</button></span></div>
+  <div class="measure">
+    <button class="btn" id="measure" style="width:100%">Measure speakers · 15 s</button>
+    <div class="meter" id="mBarWrap" hidden style="margin-top:8px"><i id="mBar"></i></div>
+    <p class="msg" id="mMsg" style="font-size:12px;margin:6px 0 2px"></p>
+    <button class="link" id="advanced" title="Name the profile or load a mic calibration file">Advanced measurement ↗</button>
+  </div>
+  <div class="row"><span>Correction on</span><input type="checkbox" class="sw" id="enabledEq"></div>
+  <div class="row"><span>Voice enhancer <span class="lab">for video calls</span></span><input type="checkbox" class="sw" id="voice"></div>
+  <details class="more">
+    <summary>More settings</summary>
+    <div class="row" style="min-height:30px"><span class="lab">Strength <b id="sv"></b></span></div>
+    <input type="range" id="strength" min="0" max="1" step="0.05">
+    <div class="row" style="min-height:30px"><span class="lab">Bass harmonics <b id="hv"></b></span></div>
+    <input type="range" id="harmonics" min="0" max="1" step="0.05" aria-label="Bass harmonics">
+    <div class="row"><span>Protect low end <span class="lab" id="pv"></span></span><input type="checkbox" class="sw" id="protect"></div>
+    <div class="row"><span>Tame resonances <span class="lab" id="tv"></span></span><input type="checkbox" class="sw" id="tame"></div>
+    <p class="msg" id="hint" style="font-size:12px"></p>
+  </details>
+</div>
+<button class="supportcard" id="support" hidden><span class="heart">♥</span><span><b>Support this extension</b><small>Free to use. A coffee keeps it going.</small></span></button>
+<script src="config.js"></script><script src="core.js"></script><script src="chart.js"></script><script src="measure.js"></script><script src="popup.js"></script>
+</body></html>
