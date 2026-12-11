@@ -5,7 +5,7 @@
 <div class="fig"><canvas id="chart"></canvas></div>
 <div class="legend"><span><i style="background:#d71921"></i>Correction</span><span><i style="background:#7a7a7a"></i>Music now</span></div>
 <div class="card">
-  <div class="row"><span>Speakers</span><span style="display:flex;gap:6px;align-items:center"><select id="profile"></select><button class="iconbtn" id="del" title="Delete this profile" aria-label="Delete this profile">×</button></span></div>
+  <div class="row"><span>Speakers</span><span style="display:flex;gap:6px;align-items:center"><select id="profile"></select><input type="text" id="rname" maxlength="40" aria-label="Speaker name" hidden style="max-width:170px"><button class="iconbtn" id="ren" title="Rename this profile" aria-label="Rename this profile">✎</button><button class="iconbtn" id="del" title="Delete this profile" aria-label="Delete this profile">×</button></span></div>
   <div class="measure">
     <button class="btn" id="measure" style="width:100%">Measure speakers · 15 s</button>
     <div class="meter" id="mBarWrap" hidden style="margin-top:8px"><i id="mBar"></i></div>

@@ -30,7 +30,7 @@ function render(note) {
   const pr = prof();
   $('pv').textContent = pr?.low ? `below ${fmtHz(protectFreq(pr.low))} Hz` : '';
   $('tv').textContent = pr ? (pr.resonances ? (pr.resonances.length ? pr.resonances.map(r => fmtHz(r.f)).join(' · ') + ' Hz' : 'none found') : 're-measure to find') : '';
-  $('del').disabled = !prof();
+  $('del').disabled = !prof(); $('ren').disabled = !prof();
   const p = prof();
   $('hint').textContent = p ? `Measured ${new Date(p.date).toLocaleDateString()} · plays ${fmtHz(p.low)}–${fmtHz(p.high)} Hz${isSmall(p.low) ? ' · small speaker mode' : ''}` : 'Measure your speakers first: the correction is built from your own speakers and room.';
 }
@@ -76,6 +76,18 @@ $('del').addEventListener('click', async () => {
   activeProfile = profiles[0]?.id || null;
   await chrome.storage.local.set({ profiles, activeProfile }); load(); bg({ type: 'refresh' });
 });
+function endRename(save) {
+  const p = prof(), name = $('rname').value.trim();
+  $('rname').hidden = true; $('profile').hidden = false;
+  if (save && p && name && name !== p.name) { p.name = name; chrome.storage.local.set({ profiles }).then(load); }
+}
+$('ren').addEventListener('click', () => {
+  const p = prof(); if (!p) return;
+  if (!$('rname').hidden) return endRename(true);
+  $('rname').value = p.name; $('profile').hidden = true; $('rname').hidden = false; $('rname').focus(); $('rname').select();
+});
+$('rname').addEventListener('keydown', e => { if (e.key === 'Enter') endRename(true); else if (e.key === 'Escape') endRename(false); });
+$('rname').addEventListener('blur', e => { if (e.relatedTarget?.id !== 'ren') endRename(true); });
 async function tick() {
   const p = prof(), on = $('enabledEq').checked, k = +$('strength').value;
   let bars = null;
