@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Room Tune EQ",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "description": "Measures your speakers with your microphone, then equalises Chrome tabs towards a Harman-style target. Voice enhancer for calls.",
   "permissions": [
     "tabCapture",
